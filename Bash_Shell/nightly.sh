@@ -11,6 +11,7 @@ for dir in "$ROOT"/*/; do
     cd "$dir" || continue
     echo "== $(date '+%F %T') $dir" >> "$LOG"
     if [ -n "$(git status --porcelain)" ]; then
+        git status --short >> "$LOG"
         git add -A
         git commit -m "Nightly - $(date '+%F')" >> "$LOG" 2>&1
     fi
