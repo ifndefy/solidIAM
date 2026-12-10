@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
 ROOT="$HOME/_Code"
-mkdir -p "$ROOT/nightly-logs"
-LOG="$ROOT/nightly-logs/$(date '+%F_%H-%M-%S').log"
+mkdir -p "$ROOT/_nightly-logs"
+LOG="$ROOT/_nightly-logs/$(date '+%F_%H-%M-%S').log"
 
 for dir in "$ROOT"/*/; do
     if [ ! -d "$dir"/.git ]; then
