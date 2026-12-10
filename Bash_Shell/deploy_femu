@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# installs FEMU
+
+# 1. create destination
+# 2. clone in repo https://github.com/MoatLab/FEMU.git
+# 3. Create file tree for build-femu
+# 4. Actually build femu with working password
+    # ./make-guest-image.sh --password femu --force
+# 5. Activate
