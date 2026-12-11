@@ -1,2 +1,6 @@
-# Python venv
-.venv/
+# Log files
+*.log
+
+# Executables
+*.out
+
