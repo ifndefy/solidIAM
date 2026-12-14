@@ -34,7 +34,7 @@ jobs:
           TERM: dumb
         # The script has no set -e and its last line (dpcmd -i) fails without hardware,
         # so its exit code is not evidence. The assert step below is.
-        run: bash "$GITHUB_WORKSPACE/$SCRIPT" || true
+        run: bash "$GITHUB_WORKSPACE/$SCRIPT" 2>&1 | grep -v '^[[:space:]]*$' || true
       - name: Assert install artifacts
         run: |
           fail=0
@@ -56,12 +56,12 @@ jobs:
     container: rockylinux:9 # exercises the script's yum branch
     steps:
       - name: Build prerequisites the script does not install
-        run: yum install -y -q sudo git make gcc systemd-udev
+        run: yum install -y -q sudo git make gcc systemd-udev >/dev/null
       - uses: actions/checkout@v4
       - name: Run script
         env:
           TERM: dumb
-        run: bash "$GITHUB_WORKSPACE/$SCRIPT" || true
+        run: bash "$GITHUB_WORKSPACE/$SCRIPT" 2>&1 | grep -v '^[[:space:]]*$' || true
       - name: Assert install artifacts
         run: |
           fail=0
