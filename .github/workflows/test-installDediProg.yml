@@ -20,14 +20,14 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: shellcheck
         run: shellcheck "$SCRIPT"
 
   install-ubuntu:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run script
         env:
           TERM: dumb
@@ -56,7 +56,7 @@ jobs:
     steps:
       - name: Build prerequisites the script does not install
         run: yum install -y -q sudo git make gcc systemd-udev >/dev/null
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Run script
         env:
           TERM: dumb
