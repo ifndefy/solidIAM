@@ -1,0 +1,65 @@
+name: Test installDediProg
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # nightly, 03:00 UTC; runs from the default branch only
+  workflow_dispatch:
+
+env:
+  UPSTREAM_REPO: https://github.com/DediProgSW/SF100Linux
+  UPSTREAM_REF: V1.14.20.x # must match branch_tag in Bash_Shell/installDediProg
+  SCRIPT: Bash_Shell/installDediProg
+
+jobs:
+  upstream-ref:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Upstream ref still exists
+        run: git ls-remote --exit-code "$UPSTREAM_REPO" "$UPSTREAM_REF"
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        continue-on-error: true # report only until the script's warnings are fixed
+        run: shellcheck "$SCRIPT"
+
+  install-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run script
+        env:
+          TERM: dumb
+        # The script has no set -e and its last line (dpcmd -i) fails without hardware,
+        # so its exit code is not evidence. The assert step below is.
+        run: bash "$GITHUB_WORKSPACE/$SCRIPT" || true
+      - name: Assert install artifacts
+        run: |
+          test -x /usr/bin/dpcmd
+          test -f /etc/udev/rules.d/60-dediprog.rules
+          test -d /usr/share/DediProg
+      - name: dpcmd runs without hardware
+        # TODO: run once, record the real no-device output/exit code, then assert on it.
+        run: dpcmd -i || true
+
+  install-rocky9:
+    runs-on: ubuntu-latest # host VM only; steps run inside the container below
+    container: rockylinux:9 # exercises the script's yum branch
+    steps:
+      - name: Build prerequisites the script does not install
+        run: yum install -y sudo git make gcc
+      - uses: actions/checkout@v4
+      - name: Run script
+        env:
+          TERM: dumb
+        run: bash "$GITHUB_WORKSPACE/$SCRIPT" || true
+      - name: Assert install artifacts
+        run: |
+          test -x /usr/bin/dpcmd
+          test -f /etc/udev/rules.d/60-dediprog.rules
+          test -d /usr/share/DediProg
+      - name: dpcmd runs without hardware
+        # TODO: run once, record the real no-device output/exit code, then assert on it.
+        run: dpcmd -i || true
