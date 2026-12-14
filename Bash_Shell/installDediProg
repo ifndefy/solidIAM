@@ -2,7 +2,7 @@
 
 # This script is used to install the SF100's Dediprog
 
-cd ~
+cd ~ || exit 1
 clear
 
 os=$(cat /etc/lsb-release | grep DISTRIB_ID)
@@ -24,14 +24,14 @@ fi
 
 sudo mkdir $dest
 
-if [ -d $repo_src ]; then
-    sudo rm -rf $repo_src
+if [ -d "$repo_src" ]; then
+    sudo rm -rf "$repo_src"
 fi
 
 repo_name="DediProg"
 sudo git clone https://github.com/DediProgSW/SF100Linux $repo_name >/dev/null 2>&1
-sudo chown -R $(whoami):$(id -gn) $repo_src
-cd $repo_name
+sudo chown -R "$(whoami):$(id -gn)" "$repo_src"
+cd "$repo_name" || exit 1
 
 branch_tag="V1.14.20.x"
 git checkout $branch_tag >/dev/null 2>&1
@@ -40,10 +40,10 @@ sudo make >/dev/null 2>&1
 
 rules_src_path=$repo_src"/60-dediprog.rules"
 rules_dest_path="/etc/udev/rules.d"
-sudo mv $rules_src_path $rules_dest_path
+sudo mv "$rules_src_path" "$rules_dest_path"
 
 sudo cp ./dpcmd /usr/bin
-cd ~
-sudo mv $repo_src $parent
+cd ~ || exit 1
+sudo mv "$repo_src" "$parent"
 
 dpcmd -i
