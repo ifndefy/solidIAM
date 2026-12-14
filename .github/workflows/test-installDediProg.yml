@@ -37,9 +37,12 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/$SCRIPT" || true
       - name: Assert install artifacts
         run: |
-          test -x /usr/bin/dpcmd
-          test -f /etc/udev/rules.d/60-dediprog.rules
-          test -d /usr/share/DediProg
+          fail=0
+          for t in "-x /usr/bin/dpcmd" "-f /etc/udev/rules.d/60-dediprog.rules" "-d /usr/share/DediProg"; do
+            if test $t; then echo "ok   $t"; else echo "FAIL $t"; fail=1; fi
+          done
+          ls -la /usr/share/DediProg "$HOME/DediProg" 2>&1 | head -20
+          exit $fail
       - name: dpcmd runs without hardware
         # TODO: run once, record the real no-device output/exit code, then assert on it.
         run: dpcmd -i || true
@@ -57,9 +60,12 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/$SCRIPT" || true
       - name: Assert install artifacts
         run: |
-          test -x /usr/bin/dpcmd
-          test -f /etc/udev/rules.d/60-dediprog.rules
-          test -d /usr/share/DediProg
+          fail=0
+          for t in "-x /usr/bin/dpcmd" "-f /etc/udev/rules.d/60-dediprog.rules" "-d /usr/share/DediProg"; do
+            if test $t; then echo "ok   $t"; else echo "FAIL $t"; fail=1; fi
+          done
+          ls -la /usr/share/DediProg "$HOME/DediProg" 2>&1 | head -20
+          exit $fail
       - name: dpcmd runs without hardware
         # TODO: run once, record the real no-device output/exit code, then assert on it.
         run: dpcmd -i || true
