@@ -41,14 +41,14 @@ jobs:
           for t in "-x /usr/bin/dpcmd" "-f /etc/udev/rules.d/60-dediprog.rules" "-d /usr/share/DediProg"; do
             if test $t; then echo "ok   $t"; else echo "FAIL $t"; fail=1; fi
           done
-          ls -la /usr/share/DediProg "$HOME/DediProg" 2>&1 | head -20
+          if [ "$fail" -ne 0 ]; then ls -la /usr/share/DediProg; fi
           exit $fail
       - name: dpcmd runs without hardware
         # No SF100 on hosted runners: dpcmd -i prints its version banner and finds no device.
         # Asserting on the banner proves the binary built and links against libusb.
         run: |
           out=$(dpcmd -i 2>&1 || true)
-          echo "$out"
+          echo "$out" | grep -v '^[[:space:]]*$'
           echo "$out" | grep -q "DpCmd Linux 1.14.20"
 
   install-rocky9:
@@ -56,7 +56,7 @@ jobs:
     container: rockylinux:9 # exercises the script's yum branch
     steps:
       - name: Build prerequisites the script does not install
-        run: yum install -y sudo git make gcc systemd-udev
+        run: yum install -y -q sudo git make gcc systemd-udev
       - uses: actions/checkout@v4
       - name: Run script
         env:
@@ -68,12 +68,12 @@ jobs:
           for t in "-x /usr/bin/dpcmd" "-f /etc/udev/rules.d/60-dediprog.rules" "-d /usr/share/DediProg"; do
             if test $t; then echo "ok   $t"; else echo "FAIL $t"; fail=1; fi
           done
-          ls -la /usr/share/DediProg "$HOME/DediProg" 2>&1 | head -20
+          if [ "$fail" -ne 0 ]; then ls -la /usr/share/DediProg; fi
           exit $fail
       - name: dpcmd runs without hardware
         # No SF100 on hosted runners: dpcmd -i prints its version banner and finds no device.
         # Asserting on the banner proves the binary built and links against libusb.
         run: |
           out=$(dpcmd -i 2>&1 || true)
-          echo "$out"
+          echo "$out" | grep -v '^[[:space:]]*$'
           echo "$out" | grep -q "DpCmd Linux 1.14.20"
