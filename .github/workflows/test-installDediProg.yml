@@ -78,3 +78,5 @@ jobs:
           out=$(dpcmd -i 2>&1 || true)
           echo "$out" | grep -v '^[[:space:]]*$'
           echo "$out" | grep -q "DpCmd Linux 1.14.20"
+
+# CI flow check
