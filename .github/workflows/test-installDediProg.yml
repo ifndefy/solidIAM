@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "0 3 * * *" # nightly, 03:00 UTC; runs from the default branch only
   workflow_dispatch:
+  pull_request:
+    branches: [integration]
 
 env:
   UPSTREAM_REPO: https://github.com/DediProgSW/SF100Linux
