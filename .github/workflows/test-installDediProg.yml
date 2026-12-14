@@ -52,7 +52,7 @@ jobs:
     container: rockylinux:9 # exercises the script's yum branch
     steps:
       - name: Build prerequisites the script does not install
-        run: yum install -y sudo git make gcc
+        run: yum install -y sudo git make gcc systemd-udev
       - uses: actions/checkout@v4
       - name: Run script
         env:
