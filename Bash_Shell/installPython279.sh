@@ -27,9 +27,15 @@ case " $ID ${ID_LIKE:-} " in
         sudo apt-get install -y build-essential zlib1g-dev libbz2-dev libsqlite3-dev libreadline-dev libncurses-dev libgdbm-dev libffi-dev ca-certificates curl
         CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
         ;;
+    *" rhel "*)
+        sudo dnf install -y dnf-plugins-core
+        sudo dnf config-manager --set-enabled crb
+        sudo dnf install -y gcc make perl zlib-devel bzip2-devel sqlite-devel readline-devel ncurses-devel gdbm-devel libffi-devel ca-certificates
+        CA_BUNDLE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+        ;;
     *" fedora "*)
         sudo dnf install -y gcc make perl zlib-devel bzip2-devel sqlite-devel readline-devel ncurses-devel gdbm-devel libffi-devel ca-certificates curl
-        CA_BUNDLE=/etc/pki/tls/certs/ca-bundle.crt
+        CA_BUNDLE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
         ;;
     *)
         echo "Unsupported distribution: $ID" >&2
