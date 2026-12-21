@@ -1,0 +1,69 @@
+name: Test installPython279
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [integration]
+    paths:
+      - Bash_Shell/installPython279.sh
+      - .github/workflows/test-installPython279.yml
+
+env:
+  SCRIPT: Bash_Shell/installPython279.sh
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: shellcheck
+        # -S warning: the script's two info-level findings (sourcing /etc/os-release,
+        # unquoted $OLD_C_FLAGS) are intentional.
+        run: shellcheck -S warning "$SCRIPT"
+
+  install-runner:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run script
+        run: bash "$GITHUB_WORKSPACE/$SCRIPT"
+      - name: Assert install
+        run: |
+          py2 -c 'import math, ssl, hashlib; print ssl.OPENSSL_VERSION'
+          py2 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("OpenSSL 1.0.2u")'
+          py2 -c 'import urllib2; urllib2.urlopen("https://www.python.org")'
+          /opt/python2.7.9/bin/pip --version
+
+  install-container:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: archlinux:latest
+            prereq: pacman -Syu --noconfirm sudo
+          - image: debian:12
+            prereq: apt-get update && apt-get install -y sudo
+          - image: debian:13
+            prereq: apt-get update && apt-get install -y sudo
+          - image: fedora:latest
+            prereq: dnf install -y sudo tar gzip
+          - image: rockylinux:9
+            prereq: dnf install -y sudo tar gzip
+    runs-on: ubuntu-latest # host VM only; steps run inside the container below
+    container: ${{ matrix.image }}
+    steps:
+      - name: Prerequisites the script does not install
+        run: ${{ matrix.prereq }}
+      - uses: actions/checkout@v7
+      - name: Run script
+        run: bash "$GITHUB_WORKSPACE/$SCRIPT"
+      - name: Assert install
+        run: |
+          py2 -c 'import math, ssl, hashlib; print ssl.OPENSSL_VERSION'
+          py2 -c 'import ssl; assert ssl.OPENSSL_VERSION.startswith("OpenSSL 1.0.2u")'
+          py2 -c 'import urllib2; urllib2.urlopen("https://www.python.org")'
+          /opt/python2.7.9/bin/pip --version
