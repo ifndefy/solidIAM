@@ -30,7 +30,7 @@ case " $ID ${ID_LIKE:-} " in
     *" rhel "*)
         sudo dnf install -y dnf-plugins-core
         sudo dnf config-manager --set-enabled crb
-        sudo dnf install -y gcc make perl zlib-devel bzip2-devel sqlite-devel readline-devel ncurses-devel gdbm-devel libffi-devel ca-certificates curl
+        sudo dnf install -y gcc make perl zlib-devel bzip2-devel sqlite-devel readline-devel ncurses-devel gdbm-devel libffi-devel ca-certificates
         CA_BUNDLE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
         ;;
     *" fedora "*)
